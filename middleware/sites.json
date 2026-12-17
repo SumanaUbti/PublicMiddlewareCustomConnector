@@ -60,6 +60,7 @@
       "path": "/ajax",
       "params": {},
       "mode": "browser",
+      "ignoreHttpsErrors": true,
       "actions": [
         { "click": "#ajaxButton" },
         { "waitFor": ".bg-success" }

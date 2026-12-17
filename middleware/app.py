@@ -171,9 +171,9 @@ def extract_items(html: str, rule: dict) -> List[dict]:
 
 
 # ================================================================== fetchers
-async def fetch_http(req: dict, timeout: int) -> dict:
+async def fetch_http(req: dict, timeout: int, verify: bool = True) -> dict:
     t0 = time.time()
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+    async with httpx.AsyncClient(timeout=timeout,follow_redirects=True,verify=verify) as client:
         r = await client.request(req["method"], req["url"],
                                  headers={"User-Agent": "Mozilla/5.0 (SiteFetchMiddleware)", **req["headers"]},
                                  json=req["body"])
@@ -260,7 +260,10 @@ async def fetch_browser(req: dict, cfg: dict, timeout: int) -> dict:
             if os.getenv("AUTH_SERVER_ALLOWLIST"):
                 args.append(f"--auth-server-allowlist={os.getenv('AUTH_SERVER_ALLOWLIST')}")
             browser = await p.chromium.launch(headless=True, args=args)
-            page = await browser.new_page(extra_http_headers=req["headers"] or None)
+            page = await browser.new_page(
+                extra_http_headers=req["headers"] or None,
+                ignore_https_errors=bool(cfg.get("ignoreHttpsErrors", False))
+            )
             page.on("response", lambda r: pending.append(asyncio.ensure_future(grab(r))))
             status, error = "ready", None
             try:
@@ -333,9 +336,17 @@ async def run_site(site, params, mode, timeout_sec, max_chars, include_text, upn
         if mode == "browser":
             res = await fetch_browser(req, cfg, timeout)
         elif mode == "http":
-            res = await fetch_http(req, timeout)
+            res = await fetch_http(
+    req,
+    timeout,
+    verify=not cfg.get("ignoreHttpsErrors", False)
+)
         else:
-            res = await fetch_http(req, timeout)
+            res = await fetch_http(
+    req,
+    timeout,
+    verify=not cfg.get("ignoreHttpsErrors", False)
+)
             html = res.get("html")
             if html is not None:
                 txt = html_to_text(html)
