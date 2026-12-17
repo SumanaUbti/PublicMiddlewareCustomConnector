@@ -1,0 +1,109 @@
+{
+  "_template": {
+    "description": "What this site returns - the agent reads this",
+    "baseUrl": "https://host.example.com",
+    "path": "/search/{id}",
+    "method": "GET | POST (POST only in http mode)",
+    "params": {
+      "id":    { "in": "path",   "required": true, "description": "placed in the path" },
+      "q":     { "in": "query",  "name": "searchText", "default": "", "description": "sent as ?searchText=" },
+      "token": { "in": "header", "name": "X-Token", "description": "sent as a header" },
+      "term":  { "in": "action", "required": true, "description": "only used inside actions, e.g. typed into a search box" }
+    },
+    "headers": { "Accept": "text/html", "Authorization": "Bearer ${SITE_TOKEN_ENV_VAR}" },
+    "body": { "query": "{q}" },
+    "mode": "auto | http | browser",
+    "actions": [
+      { "fill": "#searchBox", "value": "{term}" },
+      { "click": "#searchButton", "waitForResponse": "/api/search" },
+      { "waitFor": "table#results tbody tr" }
+    ],
+    "capture": { "urlContains": "/api/search" },
+    "waitFor": "CSS selector | text-gone:Loading",
+    "timeoutSec": 90,
+    "extract": { "table": "table#results" },
+    "_extractAlternative": { "items": "css for each row", "fields": { "name": "css", "link": "a@href" } }
+  },
+  "sites": {
+    "quotes-delayed": {
+      "description": "TYPE B - quotes page that shows its data only after a JavaScript delay (slow legacy page).",
+      "baseUrl": "https://quotes.toscrape.com",
+      "path": "/js-delayed/",
+      "params": { "delay": { "in": "query", "default": "60000", "description": "Load delay in ms" } },
+      "mode": "browser",
+      "waitFor": ".quote",
+      "timeoutSec": 100,
+      "extract": { "items": ".quote", "fields": { "text": ".text", "author": ".author", "tags": ".tags" } }
+    },
+    "quotes-search-form": {
+      "description": "TYPE C - legacy ASP.NET form: choose author and tag, click Search, then results load.",
+      "baseUrl": "https://quotes.toscrape.com",
+      "path": "/search.aspx",
+      "params": {
+        "author": { "in": "action", "default": "Albert Einstein", "description": "Author name" },
+        "tag":    { "in": "action", "default": "world", "description": "Tag (must belong to the author)" }
+      },
+      "mode": "browser",
+      "actions": [
+        { "select": "#author", "value": "{author}" },
+        { "waitFor": "#tag option[value='{tag}']" },
+        { "select": "#tag", "value": "{tag}" },
+        { "click": "input[type=submit]" },
+        { "waitFor": ".quote" }
+      ],
+      "timeoutSec": 60,
+      "extract": { "items": ".quote", "fields": { "text": ".content", "author": ".author", "tag": ".tag" } }
+    },
+    "uitap-click-to-load": {
+      "description": "TYPE C - data appears only after clicking a button (AJAX call, ~15s).",
+      "baseUrl": "https://uitestingplayground.com",
+      "path": "/ajax",
+      "params": {},
+      "mode": "browser",
+      "actions": [
+        { "click": "#ajaxButton" },
+        { "waitFor": ".bg-success" }
+      ],
+      "timeoutSec": 40,
+      "extract": { "items": ".bg-success", "fields": { "message": "" } }
+    },
+    "quotes-internal-api": {
+      "description": "TYPE D - page loads its data from an internal API; the middleware returns that API's JSON.",
+      "baseUrl": "https://quotes.toscrape.com",
+      "path": "/scroll",
+      "params": {},
+      "mode": "browser",
+      "waitFor": ".quote",
+      "capture": { "urlContains": "/api/quotes" },
+      "timeoutSec": 40
+    },
+    "quotes-api": {
+      "description": "TYPE D after discovery - calling the internal API directly (fast, no browser).",
+      "baseUrl": "https://quotes.toscrape.com",
+      "path": "/api/quotes",
+      "params": { "page": { "in": "query", "default": "1", "description": "Page 1-10" } },
+      "mode": "http"
+    },
+    "books": {
+      "description": "TYPE A - book catalogue (server-rendered HTML): titles, prices, stock by page.",
+      "baseUrl": "https://books.toscrape.com",
+      "path": "/catalogue/page-{page}.html",
+      "params": { "page": { "in": "path", "default": "1", "description": "Page 1-50" } },
+      "headers": { "Accept": "text/html" },
+      "mode": "http",
+      "extract": { "items": "article.product_pod",
+                   "fields": { "title": "h3 a@title", "price": ".price_color", "stock": ".availability" } }
+    },
+    "slow-server": {
+      "description": "TYPE A - API whose server takes N seconds to respond.",
+      "baseUrl": "https://httpbin.org",
+      "path": "/delay/{seconds}",
+      "params": {
+        "seconds": { "in": "path", "default": "8", "description": "Server delay in seconds (max 10)" },
+        "ref":     { "in": "header", "name": "X-Request-Ref", "default": "demo", "description": "Example header" }
+      },
+      "mode": "http",
+      "timeoutSec": 30
+    }
+  }
+}

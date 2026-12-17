@@ -1,0 +1,525 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Site Fetch Middleware",
+    "description": "One connector for all sites behind the middleware.",
+    "version": "3.0"
+  },
+  "host": "YOUR-SERVICE.onrender.com",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "apiKey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-Api-Key"
+    }
+  },
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/sites": {
+      "get": {
+        "operationId": "ListSites",
+        "summary": "List available sites",
+        "description": "Returns every configured site with its description and parameters.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site}/query": {
+      "get": {
+        "operationId": "QuerySite",
+        "summary": "Query any configured site (generic)",
+        "description": "Fetches a configured site (typing/clicking if needed), waits for its data and returns items/data/text. Use ListSites to see sites and params.",
+        "parameters": [
+          {
+            "name": "site",
+            "in": "path",
+            "type": "string",
+            "required": true,
+            "description": "Site key, e.g. books, quotes-search-form"
+          },
+          {
+            "name": "params",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "key=value pairs separated by &, e.g. author=Albert Einstein&tag=world"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "auto",
+              "http",
+              "browser"
+            ],
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "timeoutSec",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "X-User-UPN",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "x-ms-visibility": "advanced",
+            "description": "Signed-in user's UPN"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "site": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "elapsedSec": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "text": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "discoveredDataUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/quotes-delayed/query": {
+      "get": {
+        "operationId": "GetDelayedQuotes",
+        "summary": "Get quotes from the slow-loading page",
+        "description": "Returns quotes after the page finishes loading (~1 minute).",
+        "parameters": [
+          {
+            "name": "delay",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "default": "60000",
+            "description": "Load delay in ms"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "auto",
+              "http",
+              "browser"
+            ],
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "timeoutSec",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "X-User-UPN",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "x-ms-visibility": "advanced",
+            "description": "Signed-in user's UPN"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "site": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "elapsedSec": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "text": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "discoveredDataUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/quotes-search-form/query": {
+      "get": {
+        "operationId": "SearchQuotes",
+        "summary": "Search quotes by author and tag",
+        "description": "Fills the legacy search form (author, tag), clicks Search and returns the matching quotes.",
+        "parameters": [
+          {
+            "name": "author",
+            "in": "query",
+            "type": "string",
+            "required": true,
+            "default": "Albert Einstein",
+            "description": "Author name"
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "default": "world",
+            "description": "Tag for that author"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "auto",
+              "http",
+              "browser"
+            ],
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "timeoutSec",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "X-User-UPN",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "x-ms-visibility": "advanced",
+            "description": "Signed-in user's UPN"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "site": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "elapsedSec": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "text": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "discoveredDataUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/books/query": {
+      "get": {
+        "operationId": "GetBooks",
+        "summary": "Get books from the catalogue",
+        "description": "Returns book titles, prices and stock for a page.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "default": "1",
+            "description": "Page 1-50"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "auto",
+              "http",
+              "browser"
+            ],
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "timeoutSec",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "x-ms-visibility": "advanced"
+          },
+          {
+            "name": "X-User-UPN",
+            "in": "header",
+            "type": "string",
+            "required": false,
+            "x-ms-visibility": "advanced",
+            "description": "Signed-in user's UPN"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "site": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "elapsedSec": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "text": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "discoveredDataUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site}/jobs": {
+      "post": {
+        "operationId": "StartSiteJob",
+        "summary": "Start a long-running site query",
+        "description": "For pages slower than ~90 seconds. Returns jobId.",
+        "parameters": [
+          {
+            "name": "site",
+            "in": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "params": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "timeoutSec": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "jobId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{jobId}": {
+      "get": {
+        "operationId": "GetJob",
+        "summary": "Get job status/result",
+        "description": "status running/done/failed",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

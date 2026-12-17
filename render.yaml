@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: site-fetch-middleware
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MIDDLEWARE_API_KEY
+        generateValue: true
+      - key: MAX_BROWSERS
+        value: "1"
+      - key: DEFAULT_TIMEOUT_SEC
+        value: "90"
